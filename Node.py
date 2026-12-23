@@ -12,7 +12,7 @@ class Node:
         self.x = x
         self.y = y
         self.name = name
-        self.connections = []
+        self.neighbors = []
 
     def getX(self):
         return self.x
@@ -23,5 +23,5 @@ class Node:
     def getName(self):
         return self.name
 
-    def getConnections(self):
-        return self.connections
+    def getNeighbors(self):
+        return self.neighbors
