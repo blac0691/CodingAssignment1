@@ -7,7 +7,7 @@ Coding Assignment 1 - UMN Map + Dijkstras
 # To run:
     1. Ensure matplotlib is installed. To install it, enter "py -m pip install matplotlib" into command prompt/terminal
     2. Run the file with "py map.py". 
-    3. Respond to the terminal/cmd prompt questions, you will be asked to enter a start hall and an end hall, both of which need to be from the provided list below in "List of halls". Ensure the input is all lowercase and is from that list. If it is not, the program will crash.
+    3. Respond to the terminal/cmd prompt questions, you will be asked to enter a start hall and an end hall, both of which need to be from the provided list below in "List of halls". Ensure the input is all lowercase and is from that list.
     4. The program should run, and after a short delay the shortest possible path will be drawn in red from start -> end. 
     Note: You can actually find the shortest path from any of the nodes, though the "path" nodes (non halls) are omitted from the list due to the naming inconvenience of them (e.g. Path1, amundson is a valid input) 
 
