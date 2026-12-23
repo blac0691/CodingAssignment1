@@ -25,3 +25,9 @@ class Node:
 
     def getNeighbors(self):
         return self.neighbors
+
+    def __str__(self):
+        return f"{self.name}"
+
+    def __lt__(self, other):
+        return self.x < other.x

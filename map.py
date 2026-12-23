@@ -43,8 +43,8 @@ def setupNodes():
         "Path22": Node(24, 28, "Tate Vincent Connector"),
         "Path23": Node(50, 8, "Amundson Left Path"),
         "Path24": Node(19, 51, "Northrop Left Path"),
-        "Path25": Node(24, 51, "Northtrop Right Path"),
-        "Path26": Node(21, 51, "Northtrop Middle Path"),
+        "Path25": Node(24, 51, "Northrop Right Path"),
+        "Path26": Node(21, 51, "Northrop Middle Path"),
         "Path27": Node(21, 16, "Smith Lower Middle Path")
     }
     return mapNodes
@@ -121,11 +121,59 @@ def setupNeighbors():
     addNeighbors(nodeDict["Path19"], nodeDict["Path16"], 1) ## kolthoff lower middle -> kolthoff lower right
     return nodeDict
 
-def drawMap(nodeDict):
+def findShortestPath(nodeDict, start, target):
     '''
-    Purpose: Plots the map of campus based on the nodes provided
+    Purpose: 
+        Find the shortest path from nodeDict[start] -> nodeDict[target]. This is an implementation of Dijkstras. 
     Parameters:
-        nodeDict: dictionary of nodes alongside their neighbors for the function to draw a graph of
+        nodeDict (dict): dictionary of nodes alongside their neighbors for the function to draw a graph of
+        start (str): Key string for our node to begin our search at
+        target (str): Key string for our node we want to end our search at, end of our path
+    Return Value:
+        None
+    '''
+    startNode = nodeDict[start]
+    targetNode = nodeDict[target]
+    toVisit = [(0, startNode, None)]
+    visitedNodes = {}
+    while toVisit:
+        cost, currentNode, fromNode = heapq.heappop(toVisit)
+        if currentNode in visitedNodes:
+            continue
+        visitedNodes[currentNode] = [fromNode, cost]
+        if currentNode == targetNode:
+            return findShortestPathHelper(targetNode, visitedNodes)
+        for neighbor, weight in currentNode.getNeighbors():
+            if neighbor not in visitedNodes:
+                heapq.heappush(toVisit, (weight + cost, neighbor, currentNode))
+    return [], float("inf")
+
+def findShortestPathHelper(currentNode, visitedNodes):
+    '''
+    Purpose: 
+        Takes the visitedNodes dictionary and pulls the shortest path out of it using currentNode (last node in our path back to first, and then flipping list). Helper for our findShortestPath method.
+    Parameters:
+        currentNode (Node): Node we finished Dijkstra's at
+        visitedNodes (dict): Dictionary with the nodes visited during Dijkstra's
+    Return Value:
+        shortestPath (list): List of our shortest calculated path, from start -> target
+        cost (int): Total cost of our shortestPath
+    '''
+    cost = visitedNodes[currentNode][1]
+    shortestPath = []
+    while currentNode is not None:
+        shortestPath.append(currentNode)
+        fromNode = visitedNodes[currentNode][0]
+        currentNode = fromNode
+    return shortestPath[::-1], cost
+
+def drawMap(nodeDict, start, end):
+    '''
+    Purpose: Plots the map of campus based on the nodes provided, after a 1 second delay it will draw the shortest path in 0.5s intervals
+    Parameters:
+        nodeDict (dict): Dictionary of nodes alongside their neighbors for the function to draw a graph of
+        start (str): Name of the hall to start at. Lowercase, without the "hall" afterwards (e.g. "amundson")
+        end (str): Name of the hall to end at. Lowercase, without the "hall" afterwards (e.g. "amundson")
     Return Value:
         None
     '''
@@ -139,9 +187,26 @@ def drawMap(nodeDict):
             mat.scatter(node.getX(), node.getY(), color="black", s=60)
         else:
             mat.scatter(node.getX(), node.getY(), color="blue")
+    mat.show(block=False)
+    mat.pause(1)
+    shortestPath, cost = findShortestPath(nodeDict, start, end)
+    for i in range(len(shortestPath) - 1):
+        currentNode = shortestPath[i]
+        nextNode = shortestPath[i + 1]
+        mat.plot([currentNode.getX(), nextNode.getX()], [currentNode.getY(), nextNode.getY()], color="red")
+        mat.show(block=False)
+        mat.pause(0.5)
+    print(f'Shortest path cost: {cost}')
     mat.show()
-
+    
 if __name__ == "__main__":
-    drawMap(setupNeighbors())
+    graph = setupNeighbors()
+    print(f'List of halls to select from: \n"kolthoff"\n"smith"\n"walter"\n"ford"\n"vincent"\n"tate"\n"amundson"\n"northrop"')
+    start = input("Please enter start hall (lowercase, from the provided list, e.g. amundson): \n")
+    end = input("Please enter a hall to end at (lowercase, from the provided list): \n")
+    drawMap(graph, start, end)
+    
+
+    
     
 
