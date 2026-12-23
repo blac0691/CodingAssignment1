@@ -1,5 +1,6 @@
 from Node import Node
 import matplotlib.pyplot as mat
+import heapq
 
 def setupNodes():
     '''
@@ -43,7 +44,8 @@ def setupNodes():
         "Path23": Node(50, 8, "Amundson Left Path"),
         "Path24": Node(19, 51, "Northrop Left Path"),
         "Path25": Node(24, 51, "Northtrop Right Path"),
-        "Path26": Node(21, 51, "Northtrop Middle Path")
+        "Path26": Node(21, 51, "Northtrop Middle Path"),
+        "Path27": Node(21, 16, "Smith Lower Middle Path")
     }
     return mapNodes
 
@@ -65,22 +67,81 @@ def addNeighbors(node1, node2, weight):
     node1Neighbors.append([node2, weight])
     node2Neighbors.append([node1, weight])
 
-def drawMap():
+def setupNeighbors():
     '''
-    Purpose: Plots the map of campus based on the nodes provided
+    Purpose: Modifys nodeDict and sets up all neighbors with weighted edges
     Parameters:
         None
     Return Value:
+        nodeDict (dict), Modified node dictionary with edges included
+    '''
+    nodeDict = setupNodes()
+    addNeighbors(nodeDict["kolthoff"], nodeDict["Path1"], 1) 
+    addNeighbors(nodeDict["kolthoff"], nodeDict["Path13"], 1)
+    addNeighbors(nodeDict["smith"], nodeDict["Path2"], 1)
+    addNeighbors(nodeDict["smith"], nodeDict["Path14"], 1)
+    addNeighbors(nodeDict["walter"], nodeDict["Path3"], 1)
+    addNeighbors(nodeDict["walter"], nodeDict["Path15"], 1)
+    addNeighbors(nodeDict["walter"], nodeDict["Path15"], 1)
+    addNeighbors(nodeDict["Path1"], nodeDict["Path14"], 2) ## kolthoff upper left -> smith lower left
+    addNeighbors(nodeDict["Path2"], nodeDict["Path21"], 4) ## smith upper left -> walter/smith connector
+    addNeighbors(nodeDict["Path21"], nodeDict["Path15"], 4) ## walter/smith connector -> walter lower left
+    addNeighbors(nodeDict["Path3"], nodeDict["Path4"], 3) ## walter left -> walter upper left
+    addNeighbors(nodeDict["Path4"], nodeDict["Path24"], 2) ## walter upper left -> northrop left
+    addNeighbors(nodeDict["Path24"], nodeDict["Path26"], 1) ## northrop left -> northrop middle
+    addNeighbors(nodeDict["Path26"], nodeDict["northrop"], 1) ## northrop middle -> northrop
+    addNeighbors(nodeDict["Path26"], nodeDict["Path25"], 1) ## northrop middle -> northrop right
+    addNeighbors(nodeDict["Path4"], nodeDict["Path8"], 1) ## walter upper left -> walter upper middle
+    addNeighbors(nodeDict["Path3"], nodeDict["Path7"], 1) ## walter left -> walter middle path
+    addNeighbors(nodeDict["Path15"], nodeDict["Path20"], 1) ## walter lower left -> walter lower middle
+    addNeighbors(nodeDict["Path21"], nodeDict["Path22"], 2) ## Walter Smith Connector -> Tate Vincent Connector
+    addNeighbors(nodeDict["Path2"], nodeDict["Path6"], 1) ## smith left -> smith middle
+    addNeighbors(nodeDict["Path14"], nodeDict["Path27"], 1) ## smith lower left -> smith lower middle
+    addNeighbors(nodeDict["Path1"], nodeDict["Path5"], 1) ## kolthoff left -> kolthoff middle
+    addNeighbors(nodeDict["Path13"], nodeDict["Path19"], 1) ## kolthoff lower -> kolthoff lower middle
+    addNeighbors(nodeDict["Path8"], nodeDict["Path12"], 1) ## walter upper middle -> walter upper right
+    addNeighbors(nodeDict["Path7"], nodeDict["Path9"], 1) ## walter middle -> walter right
+    addNeighbors(nodeDict["Path20"], nodeDict["Path18"], 1) ## walter lower middle -> walter lower right
+    addNeighbors(nodeDict["Path6"], nodeDict["Path11"], 1) ## smith middle -> smith right
+    addNeighbors(nodeDict["Path27"], nodeDict["Path17"], 1) ## smith lower middle -> smith lower right
+    addNeighbors(nodeDict["Path5"], nodeDict["Path10"], 1) ## kolthoff middle -> kolthoff right
+    addNeighbors(nodeDict["Path25"], nodeDict["Path12"], 2) ## northrop right -> walter upper right
+    addNeighbors(nodeDict["Path12"], nodeDict["Path9"], 3) ## walter upper right -> walter right
+    addNeighbors(nodeDict["Path9"], nodeDict["tate"], 1) ## walter right -> tate
+    addNeighbors(nodeDict["tate"], nodeDict["Path18"], 1) ## tate -> walter lower right
+    addNeighbors(nodeDict["Path18"], nodeDict["Path22"], 4) ## walter lower right -> Tate Vincent Connector
+    addNeighbors(nodeDict["Path22"], nodeDict["Path11"], 4) ## Tate Vincent Connector -> smith right
+    addNeighbors(nodeDict["Path11"], nodeDict["vincent"], 1) ## smith right -> vincent
+    addNeighbors(nodeDict["vincent"], nodeDict["Path17"], 1) ## vincent -> smith lower right
+    addNeighbors(nodeDict["Path17"], nodeDict["Path10"], 2) ## smith lower right -> kolthoff upper right
+    addNeighbors(nodeDict["Path10"], nodeDict["ford"], 1) ## kolthoff upper right -> ford
+    addNeighbors(nodeDict["ford"], nodeDict["Path16"], 1) ## ford -> kolthoff lower right
+    addNeighbors(nodeDict["Path16"], nodeDict["Path23"], 15) ## kolthoff lower right -> amundson left
+    addNeighbors(nodeDict["Path23"], nodeDict["amundson"], 1) ## amundson left -> amundson
+    addNeighbors(nodeDict["Path19"], nodeDict["Path16"], 1) ## kolthoff lower middle -> kolthoff lower right
+    return nodeDict
+
+def drawMap(nodeDict):
+    '''
+    Purpose: Plots the map of campus based on the nodes provided
+    Parameters:
+        nodeDict: dictionary of nodes alongside their neighbors for the function to draw a graph of
+    Return Value:
         None
     '''
+    halls = ["kolthoff", "smith", "walter", "ford", "vincent", "tate", "amundson", "northrop"]
     mat.xlim(0, 60)
     mat.ylim(0, 60)
-    nodeDict = setupNodes()
-    for node in nodeDict.values():
-        mat.scatter(node.getX(), node.getY())
+    for key, node in nodeDict.items():
+        for neighbor, weight in node.getNeighbors():
+            mat.plot([node.getX(), neighbor.getX()], [node.getY(), neighbor.getY()], color="black")
+        if key in halls:
+            mat.scatter(node.getX(), node.getY(), color="black", s=60)
+        else:
+            mat.scatter(node.getX(), node.getY(), color="blue")
     mat.show()
 
 if __name__ == "__main__":
-    drawMap()
+    drawMap(setupNeighbors())
     
 
