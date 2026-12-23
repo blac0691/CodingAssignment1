@@ -204,8 +204,10 @@ if __name__ == "__main__":
     print(f'List of halls to select from: \n"kolthoff"\n"smith"\n"walter"\n"ford"\n"vincent"\n"tate"\n"amundson"\n"northrop"')
     start = input("Please enter start hall (lowercase, from the provided list, e.g. amundson): \n")
     end = input("Please enter a hall to end at (lowercase, from the provided list): \n")
-    drawMap(graph, start, end)
-    
+    if start in graph and end in graph:
+        drawMap(graph, start, end)
+    else:
+        print("Invalid input, ensure halls are lowercase and from the provided list")
 
     
     
